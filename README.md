@@ -1,75 +1,105 @@
-# TwinMind - Real-time Audio Transcription & AI Meeting Assistant
+# 🧠 MindTranscripter-2
 
-TwinMind is a professional-grade dashboard designed for real-time meeting assistance. It captures live audio, generates high-fidelity transcripts using Groq Whisper, and provides instant AI-driven suggestions and detailed chat insights using Llama-3.
+MindTranscripter-2 is an intelligent, AI-powered meeting and personal transcription copilot. It records your audio sessions, transcribes them in real-time, generates dynamic action items/suggestions on the fly, and securely stores session summaries into a queryable memory graph using Cognee. 
 
-![Dashboard Overview](frontend/public/dashboard-preview.png)
+Built with a sleek, dark-themed React frontend and a robust Express/MongoDB backend, this app acts as your personal executive assistant.
 
-## 🚀 Key Features
+---
 
-- **Live Transcription**: High-performance audio chunking (30s rotation) using `audio/webm;codecs=opus` for professional quality.
-- **AI Suggestions**: Immediate insights, talking points, and fact-checks generated as you speak.
-- **Interactive Chat**: A deep-context assistant that uses the meeting transcript to answer complex questions.
-- **Session-Only Persistence**: Privacy-focused architecture with no database requirements; everything stays in your current session.
-- **Premium UI/UX**: Compact, high-density dashboard built with React, Tailwind CSS, and Shadcn UI.
-- **Robust Architecture**: Clean Service & Controller pattern, Zod-based request validation, custom error classes, and centralized environment configuration.
+## ✨ Features
+
+- **🎙️ Live Audio Transcription**: Streams and chunks audio directly from your mic for accurate transcription.
+- **⚡ AI Copilot Suggestions**: Automatically analyzes ongoing transcripts to suggest fact-checks, critical questions, and talking points in real-time.
+- **💬 Interactive Chat**: Chat with an AI assistant during your meeting to get answers based on the immediate context of your transcript.
+- **💾 Cognee Memory Integration**: Saves a comprehensive summary and metadata of every finalized session to an intelligent graph database.
+- **🧠 Semantic Recall**: "What did we talk about last week?" — Query your past sessions through natural language and retrieve direct context from Cognee.
+- **🗑️ Session Management**: Easily view, open, and soft-delete past sessions from an intuitive dashboard.
+
+---
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React (Vite), Tailwind CSS, Framer Motion, Lucide Icons, Shadcn UI.
-- **Backend**: Node.js, Express, Winston (Logging).
-- **AI Infrastructure**: 
-  - **Whisper (Groq)**: For ultra-fast transcription.
-  - **Llama-3 (Groq)**: For suggestions and chat intelligence.
-
-## 📦 Project Structure
-
-```text
-├── Backend/              # Node.js Express server
-│   ├── config/           # Environment and app configuration
-│   ├── Controllers/      # Route handlers separating logic from routing
-│   ├── middleware/       # Express middlewares (Zod validation, etc.)
-│   ├── routes/           # API endpoints for Whisper & Llama-3
-│   ├── utils/            # Custom Error classes, Winston logger & helpers
-├── frontend/             # React application
-│   ├── src/              # Source code (Components, Hooks, Services)
-│   ├── public/           # Static assets
-│   └── .env.example      # Frontend environment template
-└── README.md             # Project documentation
-```
-
-## ⚙️ Local Setup
-
-### 1. Clone the repository
-```bash
-git clone <repository-url>
-cd TwinMind
-```
-
-### 2. Backend Setup
-```bash
-cd Backend
-npm install
-cp .env.example .env
-# Add your GROQ_API_KEY to .env
-npm start
-```
-
-### 3. Frontend Setup
-```bash
-cd ../frontend
-npm install
-cp .env.example .env
-# Update VITE_API_BASE_URL if necessary
-npm run dev
-```
-
-## 🌐 Deployment
-
-### Frontend (Vercel)
-The project includes a `vercel.json` for easy deployment to Vercel. Ensure you set the `VITE_API_BASE_URL` in your Vercel Environment Variables.
+### Frontend
+- **React.js (Vite)**
+- **Tailwind CSS** + Custom Vanilla CSS for a sleek glassmorphism aesthetic
+- **React Router** for protected navigation
+- **Lucide React** for premium iconography
+- **Axios** for API communication
 
 ### Backend
-Deploy to any Node.js host (Render, Railway, Heroku). Ensure you configure the `ALLOWED_ORIGIN` environment variable for CORS security.
+- **Node.js & Express**
+- **MongoDB & Mongoose** (Authentication, Session Tracking)
+- **Groq API** (Llama 3 70B for fast, intelligent summarization and chat)
+- **Cognee API** (Graph database for long-term memory ingestion and retrieval)
+- **JSON Web Tokens (JWT)** for secure, stateless authentication
 
-## 📝 License
-MIT
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js (v18+)
+- MongoDB instance (Local or Atlas)
+- Groq API Key
+- Cognee API Key & Tenant ID
+
+### 1. Clone the repository
+\`\`\`bash
+git clone git@github.com:akshayWork-19/MindTranscipter-2.git
+cd MindTranscipter-2
+\`\`\`
+
+### 2. Backend Setup
+\`\`\`bash
+cd Backend
+npm install
+\`\`\`
+
+Create a \`.env\` file in the `Backend` directory:
+\`\`\`env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_super_secret_jwt_key
+GROQ_API_KEY=your_groq_api_key
+COGNEE_API_KEY=your_cognee_api_key
+ALLOWED_ORIGIN=http://localhost:5173
+\`\`\`
+
+Start the backend:
+\`\`\`bash
+npm run dev
+# or
+npm start
+\`\`\`
+
+### 3. Frontend Setup
+Open a new terminal in the project root:
+\`\`\`bash
+cd frontend
+npm install
+\`\`\`
+
+Create a \`.env\` file in the `frontend` directory:
+\`\`\`env
+VITE_API_URL=http://localhost:5000/api
+\`\`\`
+
+Start the frontend:
+\`\`\`bash
+npm run dev
+\`\`\`
+
+### 4. Open the App
+Navigate to [http://localhost:5173](http://localhost:5173) in your browser. Register a new account, start a session, and begin transcribing!
+
+---
+
+## 💡 How to use the Memory System
+1. **Record**: Go to the Dashboard and click the mic to start a session.
+2. **Finalize**: When finished, click **"End Session & Save to Cognee"**. This locks the transcript, summarizes it via Groq, and pushes the data to the Cognee graph.
+3. **Recall**: Navigate to the **Memory** page and ask a question like *"What did I record on Thursday?"* or *"What was the action item for the marketing project?"*.
+
+---
+
+## 🛡️ License
+This project is proprietary and confidential.
