@@ -1,0 +1,54 @@
+# Mind Transcripter - Feature Implementation Guide
+
+This guide details how to implement Cognee for memory retrieval, User Authentication, Database connections, Context Window Management, and UI improvements using Shadcn.
+
+## 1. User Authentication & Database Connection
+**Goal**: Save each user's past transcriptions securely so they can access them upon logging in.
+
+### Database (MongoDB / PostgreSQL)
+1. Set up a database using MongoDB (with Mongoose) or PostgreSQL (with Prisma).
+2. Create two primary tables/collections:
+   - **Users**: id, email, password_hash, created_at
+   - **Sessions/Transcriptions**: id, user_id, content, summary, created_at
+3. Connect your Express backend to the DB. Add `mongoose` or `prisma` as dependencies.
+
+### Authentication
+1. **JWT Auth**: Use JSON Web Tokens (`jsonwebtoken`) to handle stateless sessions.
+2. **Endpoints**:
+   - `POST /api/auth/register` (hash password with `bcryptjs`)
+   - `POST /api/auth/login` (verify and return JWT)
+   - `GET /api/user/transcriptions` (protected route using middleware to extract user_id from JWT)
+
+## 2. Integrating Cognee for AI Memory Retrieval
+**Goal**: Allow users to query past sessions ("What did I talk about last Tuesday?").
+
+1. **Setup**: Install `cognee` in your Python microservice or Node environment if supported, but typically you run Cognee to build knowledge graphs from text data.
+2. **Data Ingestion**: Whenever a transcription is saved, send the text to Cognee to be embedded and added to the user's specific graph (keyed by `user_id`).
+3. **Retrieval**: When the user asks a question, query Cognee. Cognee will retrieve the most relevant past nodes (transcription chunks).
+4. **Integration**: Pass the retrieved context from Cognee along with the user's prompt to Groq (which you're currently using in your backend) to formulate the final answer.
+
+## 3. Context Window Management (Summarization)
+**Goal**: Prevent overflowing the LLM context limits during long sessions.
+
+1. **Rolling Summaries**: As the chat/transcription session grows beyond a certain token limit (e.g., 4000 tokens), take the older part of the conversation and pass it to Groq to generate a summary.
+2. **Prompt Injection**: Prepend the generated summary to the active conversation history.
+   *Example*: `[System: Previous conversation summary: <summary_text>]` + `[Recent Messages...]`
+3. **Storage**: Save these summaries to your database under the current session so you don't have to re-summarize on page refresh.
+
+## 4. UI Improvements with Shadcn UI components
+**Goal**: Create a beautiful, modern interface for the app.
+
+1. **Setup**: Your `frontend` is already a Vite React app with TailwindCSS. You already have `shadcn` in your package.json.
+2. **Initialize Shadcn** (if not done): Run `npx shadcn-ui@latest init` in the frontend directory.
+3. **Components to Add**:
+   - `Button`, `Input`, `Card` (for transcription items)
+   - `Dialog` / `Sheet` (for viewing full past transcripts)
+   - `ScrollArea` (for chat interfaces)
+   - `Avatar` & `DropdownMenu` (for User Profile/Logout)
+4. **Design**: Use a sleek dark mode by default. Utilize Tailwind's utilities to create glassmorphism effects (e.g., `bg-white/10 backdrop-blur-md`) and smooth transitions (`transition-all duration-300`).
+
+## Recommended Execution Order
+1. Implement DB & Auth (Foundation).
+2. Upgrade the UI with Shadcn forms for Login/Register.
+3. Add the Summarization logic to the backend chat/transcription routes.
+4. Integrate Cognee for cross-session RAG (Retrieval-Augmented Generation).
